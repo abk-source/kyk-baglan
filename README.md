@@ -79,3 +79,7 @@ py -m pytest -q          # testler
 - `kesif/`: Portal sayfalarını incelemek için tek seferlik araçlar. Kaydedilen sayfalardan kişisel
   bilgileri siler.
 - `docs/`: Tasarım, uygulama planı ve portal notları.
+
+## Lisans
+
+[MIT](LICENSE). Bu proje GSB ya da KYK ile bağlantılı değildir; resmî bir uygulama değildir.
