@@ -6,13 +6,13 @@ Kullanıcı Türkçe konuşuyor ve Python'a yeni; açıklamalar ve arayüz metin
 - Tasarım: docs/2026-12-16-kyk-baglan-design.md
 - Plan: docs/2026-12-16-kyk-baglan.md
 - Portal ön bilgisi (GSB Pulse kodundan, doğrulanmadı): docs/portal-on-bilgi.md
-- Durum: Task 1 (ayarlar), 2 (internet kontrolü), 5 (yeniden bağlanma), 6 (pencere + tray, `py main.py` /
-  `4_programi_ac.bat`), 7 (`acilis.py`, `build.ps1` → `dist\KYKBaglan.exe`, README) bitti; 45 test geçiyor.
-  Task 7 Step 5 (exe ile yurtta elle kontrol) Task 3-4'ten sonra.
-  `portal.py`'deki `giris_yap`/`kota_oku`/`diger_oturumu_kapat` şimdilik YER TUTUCU (HenuzYazilmadi fırlatır).
-  Task 0 araçları hazır, henüz çalıştırılmadı: `py -m kesif.sayfa_indir` (şifresiz, Claude çalıştırabilir),
-  `3_kesif_giris.bat` / `py -m kesif.giris_kaydet` (yalnız kullanıcı kendi terminalinde çalıştırır).
-  Sıradaki: Task 0 (keşif, yurt ağında), sonra Task 3-4 (portal girişi, kota), 6 (arayüz), 7 (.exe).
+- Durum: Task 0-7 kodu bitti; 80 test geçiyor. Kalan: yurtta .exe ile elle kontrol (Task 6 Step 5 / Task 7 Step 5).
+  Task 0 fixture'ları: tests/fixtures (giriş sayfası + başarılı giriş). "Hatalı şifre" ve "başka cihaz"
+  sayfaları HENÜZ kaydedilmedi: `diger_oturumu_kapat` GSB Pulse notlarına göre yazıldı, doğrulanmadı.
+  Keşif aracı: `3_kesif_giris.bat` (yalnız kullanıcı çalıştırır; menü 2 = hatalı şifre, 3 = başka cihaz).
+- Kullanıcının bilgisayarında SplitWire-Turkey var; `dnscrypt-proxy` servisi DNS'i 127.0.0.1'e çekiyor ve
+  wifi.gsb.gov.tr çözülemiyor (bilgisayarda giriş sayfasının açılmamasının sebebi). GSBWIFI'de servis
+  durdurulmalı, Wi-Fi DNS'i otomatik olmalı. 2026-12-16'da kullanıcı servisi durdurdu.
 - Git: `C:\Program Files\Git\cmd\git.exe`, dal `main`.
 - Testler: `py -m pytest -q`
 
