@@ -20,8 +20,10 @@ kendiliğinden yeniden bağlanır.
   bilgisayarda giriş sayfası genellikle "Sunucu bulunamadı" der. KYK Bağlan bu durumda yalnızca
   `wifi.gsb.gov.tr` adresini yurdun kendi DNS'ine sorar. Diğer sitelere ve DNS ayarlarınıza dokunmaz.
 - **Radar:** Çevredeki GSBWIFI yayıncılarını sinyal gücü ve bandıyla (2,4 / 5 GHz) listeler.
-  Daha iyi bir yayıncı varsa söyler. İnterneti hızlandırmaz ve bağlantınızı kendisi değiştirmez;
-  yalnızca daha iyi bir yayıncıya geçmeniz gerekip gerekmediğini gösterir.
+  Daha iyi bir yayıncı varsa söyler. İnterneti hızlandırmaz ve bağlantınızı kendisi değiştirmez.
+  Her satırdaki **Bağlan** düğmesi (deneysel) o yayıncıya geçmeyi dener. Geçiş sırasında internet
+  birkaç saniye kopar. Bazı Wi-Fi kartları (ör. MediaTek MT7921) bu isteği uygulamaz; o zaman
+  program geçişin olmadığını açıkça söyler.
 - **Başka cihaz bağlıysa sorar:** Onayınız olmadan diğer cihazın bağlantısını kesmez.
 - **Saatin yanında simge:** Pencere kapatılınca arka planda çalışmaya devam eder. Simge yeşilse
   bağlı, sarıysa bağlanıyor, kırmızıysa bir sorun var demektir.

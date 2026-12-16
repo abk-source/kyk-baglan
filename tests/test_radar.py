@@ -1,5 +1,7 @@
 """Radar: çevredeki GSBWIFI yayıncılarını sıralama ve öneri metni (Windows'a dokunmadan)."""
-from kyk_baglan.radar import Yayinci, bssid_metni, gsb_mi, oneri, sirala
+import pytest
+
+from kyk_baglan.radar import Yayinci, bssid_baytlari, bssid_metni, gsb_mi, gsb_profili, oneri, sirala
 
 
 def y(sinyal, mhz=2462, bagli=False, son="aa"):
@@ -22,6 +24,24 @@ def test_gsb_ag_adi():
 
 def test_bssid_metni():
     assert bssid_metni(bytes([0, 0x11, 0x22, 0x33, 0xC1, 0xF0])) == "00:11:22:33:c1:f0"
+
+
+def test_bssid_baytlari_geri_cevirir():
+    assert bssid_baytlari("00:11:22:33:c1:f0") == bytes([0, 0x11, 0x22, 0x33, 0xC1, 0xF0])
+    with pytest.raises(ValueError):
+        bssid_baytlari("00:11:22")
+
+
+def test_gsb_profili_once_bagli_olani_secer():
+    assert gsb_profili(["Ev", "GSB WiFi", "GSBWIFI"], bagli_profil="GSBWIFI") == "GSBWIFI"
+
+
+def test_gsb_profili_kayitlilardan_secer():
+    assert gsb_profili(["Ev", "GSBWIFI"], bagli_profil="Ev") == "GSBWIFI"
+
+
+def test_gsb_profili_yoksa_none():
+    assert gsb_profili(["Ev", "HUAWEI_B535_274C"], bagli_profil=None) is None
 
 
 def test_yeterli_sinyalde_5ghz_one_gecer():

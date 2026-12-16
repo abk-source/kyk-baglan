@@ -6,7 +6,7 @@ Kullanıcı Türkçe konuşuyor ve Python'a yeni; açıklamalar ve arayüz metin
 - Tasarım: docs/2026-12-16-kyk-baglan-design.md
 - Plan: docs/2026-12-16-kyk-baglan.md
 - Portal ön bilgisi (GSB Pulse kodundan, doğrulanmadı): docs/portal-on-bilgi.md
-- Durum: Task 0-7 kodu bitti (+ bağlıyken 5 dk'da bir kota, DNS yedeği, TC maskesi, radar); 106 test geçiyor. Kalan: yurtta .exe ile elle kontrol (Task 6 Step 5 / Task 7 Step 5).
+- Durum: Task 0-7 kodu bitti (+ bağlıyken 5 dk'da bir kota, DNS yedeği, TC maskesi, radar + deneysel yayıncı geçişi); 110 test geçiyor. Kalan: yurtta .exe ile elle kontrol (Task 6 Step 5 / Task 7 Step 5).
   Task 0 fixture'ları: tests/fixtures (giriş sayfası + başarılı giriş). "Hatalı şifre" ve "başka cihaz"
   sayfaları HENÜZ kaydedilmedi: `diger_oturumu_kapat` GSB Pulse notlarına göre yazıldı, doğrulanmadı.
   Keşif aracı: `3_kesif_giris.bat` (yalnız kullanıcı çalıştırır; menü 2 = hatalı şifre, 3 = başka cihaz).

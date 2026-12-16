@@ -163,6 +163,8 @@ class Uygulama(ctk.CTk):
                 cevaplandi.set()
             elif tur == "radar":
                 self._radar_goster(istek[1], istek[2])
+            elif tur == "radar_gecis":
+                self._radar_gecis_bitti(istek[1], istek[2])
             elif tur == "goster":
                 self.goster()
             elif tur == "cikis":
@@ -222,19 +224,23 @@ class Uygulama(ctk.CTk):
     def radar_penceresi(self) -> None:
         pencere = ctk.CTkToplevel(self)
         pencere.title("Radar")
-        pencere.geometry("360x440")
+        pencere.geometry("400x470")
         pencere.resizable(False, False)
         pencere.transient(self)
+        pencere.gecis_dugmeleri = []
+        pencere.son_mesaj = ""
 
         ctk.CTkLabel(pencere, text="Çevredeki GSBWIFI yayıncıları",
                      font=ctk.CTkFont(size=16, weight="bold")).pack(pady=(16, 4))
-        pencere.oneri = ctk.CTkLabel(pencere, text="", wraplength=320, justify="left")
+        pencere.oneri = ctk.CTkLabel(pencere, text="", wraplength=360, justify="left")
         pencere.oneri.pack(padx=20, pady=(0, 8), fill="x")
         pencere.liste = ctk.CTkScrollableFrame(pencere, height=250)
         pencere.liste.pack(padx=16, fill="both", expand=True)
         pencere.liste.grid_columnconfigure(1, weight=1)
         pencere.dugme = ctk.CTkButton(pencere, text="Yeniden tara", command=lambda: self._radar_tara(pencere))
-        pencere.dugme.pack(pady=12)
+        pencere.dugme.pack(pady=(12, 2))
+        ctk.CTkLabel(pencere, text="\"Bağlan\" deneyseldir: bazı Wi-Fi kartları izin vermez.",
+                     font=ctk.CTkFont(size=11), text_color="gray").pack(pady=(0, 8))
         self._radar_tara(pencere)
 
     def _radar_tara(self, pencere) -> None:
@@ -254,10 +260,15 @@ class Uygulama(ctk.CTk):
         pencere.dugme.configure(state="normal")
         for cocuk in pencere.liste.winfo_children():
             cocuk.destroy()
+        pencere.gecis_dugmeleri = []
         if sonuc.hata:
             pencere.oneri.configure(text=sonuc.hata)
             return
-        pencere.oneri.configure(text=radar.oneri(sonuc.yayincilar))
+        metin = radar.oneri(sonuc.yayincilar)
+        if pencere.son_mesaj:
+            metin = f"{pencere.son_mesaj}\n\n{metin}"
+            pencere.son_mesaj = ""
+        pencere.oneri.configure(text=metin)
         for satir, y in enumerate(sonuc.yayincilar):
             kalin = ctk.CTkFont(weight="bold") if y.bagli else None
             ctk.CTkLabel(pencere.liste, text=y.bant, width=56, anchor="w", font=kalin).grid(
@@ -265,9 +276,36 @@ class Uygulama(ctk.CTk):
             cubuk = ctk.CTkProgressBar(pencere.liste, height=10)
             cubuk.set(y.sinyal / 100)
             cubuk.grid(row=satir, column=1, sticky="ew", pady=3)
-            yazi = f"%{y.sinyal}" + ("  ← bağlı" if y.bagli else "")
-            ctk.CTkLabel(pencere.liste, text=yazi, width=86, anchor="w", font=kalin).grid(
+            ctk.CTkLabel(pencere.liste, text=f"%{y.sinyal}", width=40, anchor="w", font=kalin).grid(
                 row=satir, column=2, sticky="w", padx=(8, 4), pady=3)
+            if y.bagli:
+                ctk.CTkLabel(pencere.liste, text="bağlı", width=64, font=kalin).grid(
+                    row=satir, column=3, padx=(4, 4), pady=3)
+            else:
+                dugme = ctk.CTkButton(pencere.liste, text="Bağlan", width=64, height=24,
+                                      command=lambda b=y.bssid: self._radar_gec(pencere, b))
+                dugme.grid(row=satir, column=3, padx=(4, 4), pady=3)
+                pencere.gecis_dugmeleri.append(dugme)
+
+    def _radar_gec(self, pencere, bssid: str) -> None:
+        """Deneysel: seçilen yayıncıya geçmeyi dener (internet birkaç saniye kopar)."""
+        for dugme in pencere.gecis_dugmeleri + [pencere.dugme]:
+            dugme.configure(state="disabled")
+        pencere.oneri.configure(text="Geçiliyor… İnternet birkaç saniye kopabilir.")
+
+        def calis() -> None:
+            sonuc = radar.gec(bssid)
+            self._kuyruk.put(("radar_gecis", pencere, sonuc))
+
+        threading.Thread(target=calis, daemon=True, name="radar_gecis").start()
+
+    def _radar_gecis_bitti(self, pencere, sonuc: tuple[bool, str]) -> None:
+        self.baglayici.simdi_baglan()  # bağlantı koptuysa portala yeniden giriş
+        if not pencere.winfo_exists():
+            return
+        _, mesaj = sonuc
+        pencere.son_mesaj = mesaj
+        self._radar_tara(pencere)  # listeyi güncelle; mesaj tarama bitince de görünür
 
     def _acilis_degisti(self) -> None:
         etkin = bool(self._acilis.get())
