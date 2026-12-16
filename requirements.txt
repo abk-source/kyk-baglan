@@ -1,0 +1,8 @@
+requests>=2.31
+beautifulsoup4>=4.12
+customtkinter>=5.2
+pystray>=0.19
+Pillow>=10.0
+keyring>=24.0
+pytest>=8.0
+pyinstaller>=6.0
