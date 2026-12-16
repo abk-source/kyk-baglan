@@ -21,7 +21,7 @@ kendiliğinden yeniden bağlanır.
   `wifi.gsb.gov.tr` adresini yurdun kendi DNS'ine sorar. Diğer sitelere ve DNS ayarlarınıza dokunmaz.
 - **Radar:** Çevredeki GSBWIFI yayıncılarını sinyal gücü ve bandıyla (2,4 / 5 GHz) listeler.
   Daha iyi bir yayıncı varsa söyler. İnterneti hızlandırmaz ve bağlantınızı kendisi değiştirmez.
-  Her satırdaki **Bağlan** düğmesi (deneysel) o yayıncıya geçmeyi dener. Geçiş sırasında internet
+  Her satırdaki **Bağlan** düğmesi o yayıncıya geçmeyi dener. Geçiş sırasında internet
   birkaç saniye kopar. Bazı Wi-Fi kartları (ör. MediaTek MT7921) bu isteği uygulamaz; o zaman
   program geçişin olmadığını açıkça söyler.
 - **Başka cihaz bağlıysa sorar:** Onayınız olmadan diğer cihazın bağlantısını kesmez.
@@ -31,7 +31,7 @@ kendiliğinden yeniden bağlanır.
 
 ## Kurulum ve kullanım
 
-### Hazır .exe ile (Python gerekmez)
+### Hazır .exe ile
 1. Bu sayfanın sağındaki **Releases** bölümünden en son sürümün `KYKBaglan.exe` dosyasını indirin.
 2. Çalıştırın. Windows SmartScreen "Windows bilgisayarınızı korudu" uyarısı verebilir. Bu,
    imzasız programlarda normaldir: **Ek bilgi → Yine de çalıştır**'a basın.
