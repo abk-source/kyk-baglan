@@ -46,6 +46,13 @@ def test_uzun_gizli_degerler_maskelenir_kota_kalir():
     assert "20,95 GB" in temiz
 
 
+def test_myinfo_kutusundaki_isim_her_zaman_silinir():
+    # Portal ana sayfası ad-soyadı bu kutuda gösteriyor; kullanıcı adını farklı yazsa bile silinmeli
+    metin = '<span class="myinfo">MEHMET ÖZ</span><span class="myinfosmall">4.0.5</span>'
+    temiz = temizle(metin, Gizliler())
+    assert temiz == f'<span class="myinfo">{GIZLI}</span><span class="myinfosmall">4.0.5</span>'
+
+
 def test_kalan_sorunlar_html_kodlu_ismi_yakalar():
     # temizle() '&#304;' ile yazılmış ismi göremez; son kontrol görmeli ve kaydı durdurmalı
     temiz = temizle("YILMAZ &#304;&#350;IL", G)

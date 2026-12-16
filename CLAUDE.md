@@ -5,6 +5,7 @@ Kullanıcı Türkçe konuşuyor ve Python'a yeni; açıklamalar ve arayüz metin
 
 - Tasarım: docs/2026-12-16-kyk-baglan-design.md
 - Plan: docs/2026-12-16-kyk-baglan.md
+- Portal ön bilgisi (GSB Pulse kodundan, doğrulanmadı): docs/portal-on-bilgi.md
 - Durum: Task 1 (ayarlar), 2 (internet kontrolü), 5 (yeniden bağlanma), 6 (pencere + tray, `py main.py` /
   `4_programi_ac.bat`), 7'nin açılış kısmı (`acilis.py`) bitti; 44 test geçiyor. Task 7'den kalan: build.ps1, README, .exe.
   `portal.py`'deki `giris_yap`/`kota_oku`/`diger_oturumu_kapat` şimdilik YER TUTUCU (HenuzYazilmadi fırlatır).
