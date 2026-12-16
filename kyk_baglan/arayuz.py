@@ -19,9 +19,10 @@ import customtkinter as ctk
 import pystray
 
 from . import ayarlar as ay
+from . import dns_yedek
 from .acilis import acilista_baslat, calisan_program_yolu
 from .baglayici import Baglayici
-from .gorunum import SARI, durum_rengi, kota_satirlari, simge_resmi
+from .gorunum import SARI, durum_rengi, hesap_maskesi, kota_satirlari, simge_resmi
 
 BASLIK = "KYK Bağlan"
 
@@ -108,7 +109,8 @@ class Uygulama(ctk.CTk):
             self._acilis.select()
 
     def _hesap_metni(self) -> str:
-        return f"Hesap: {self.ayarlar.kullanici_adi}" if self.ayarlar.kullanici_adi else "Hesap girilmedi"
+        kullanici = self.ayarlar.kullanici_adi
+        return f"Hesap: {hesap_maskesi(kullanici)}" if kullanici else "Hesap girilmedi"
 
     # --- saat yanındaki simge --------------------------------------------------
     def _simge_kur(self) -> pystray.Icon:
@@ -246,5 +248,6 @@ class Uygulama(ctk.CTk):
 
 
 def calistir() -> None:
+    dns_yedek.kur()  # SplitWire/DNSCrypt varken bile wifi.gsb.gov.tr bulunabilsin
     ctk.set_appearance_mode("system")
     Uygulama().mainloop()

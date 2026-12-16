@@ -32,6 +32,7 @@ from kesif.sayfa_indir import (
     yeni_oturum,
 )
 from kesif.temizle import Gizliler, kalan_sorunlar, sayfa_ozeti, temizle
+from kyk_baglan import dns_yedek
 from kyk_baglan.internet import AgDurumu, internet_kontrol
 
 SECENEKLER = {
@@ -63,6 +64,7 @@ def calistir() -> int:
         print("Geçersiz seçim.")
         return 1
 
+    dns_yedek.kur()
     oturum = yeni_oturum()
     durum, _ = internet_kontrol(oturum)
     if durum is AgDurumu.ONLINE and not evet_mi(

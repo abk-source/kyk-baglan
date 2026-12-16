@@ -1,6 +1,6 @@
 """Pencerede gösterilen metin ve renklerin testleri (pencere açılmadan)."""
 from kyk_baglan.baglayici import BAGLANIYOR, BAGLI, CEVAP_YOK, HATALI_SIFRE
-from kyk_baglan.gorunum import KIRMIZI, SARI, YESIL, durum_rengi, kota_satirlari, simge_resmi
+from kyk_baglan.gorunum import KIRMIZI, SARI, YESIL, durum_rengi, hesap_maskesi, kota_satirlari, simge_resmi
 from kyk_baglan.portal import Kota
 
 
@@ -19,6 +19,13 @@ def test_kota_turkce_ondalikla_yazilir():
 def test_bilinmeyen_kota_cizgi_gosterir():
     assert [d for _, d in kota_satirlari(None)] == ["—", "—", "—"]
     assert [d for _, d in kota_satirlari(Kota(kalan_gun=5))] == ["—", "—", "5 gün"]
+
+
+def test_hesap_ekranda_maskelenir():
+    # Pencerenin ekran görüntüsü paylaşılırsa TC görünmesin
+    assert hesap_maskesi("12345678901") == "123******01"
+    assert hesap_maskesi("ali") == "***"
+    assert hesap_maskesi("") == ""
 
 
 def test_simge_resmi_kare_ve_saydam():

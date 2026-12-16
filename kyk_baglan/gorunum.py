@@ -39,6 +39,13 @@ def kota_satirlari(kota: Kota | None) -> list[tuple[str, str]]:
     ]
 
 
+def hesap_maskesi(kullanici: str) -> str:
+    """'12345678901' -> '123******01'. Kısa adlar tamamen yıldızlanır."""
+    if len(kullanici) < 6:
+        return "*" * len(kullanici)
+    return kullanici[:3] + "*" * (len(kullanici) - 5) + kullanici[-2:]
+
+
 def simge_resmi(renk: str, boyut: int = 64) -> Image.Image:
     """Saat yanındaki simge: renkli daire içinde beyaz Wi-Fi yayları."""
     resim = Image.new("RGBA", (boyut, boyut), (0, 0, 0, 0))

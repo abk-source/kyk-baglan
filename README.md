@@ -7,15 +7,18 @@ Bilgisayarda `wifi.gsb.gov.tr` giriş sayfası çoğu zaman kendiliğinden açı
 kullanıcı adı ve şifreyi doğrudan portala gönderir, kalan kotayı gösterir ve bağlantı koptuğunda
 kendiliğinden yeniden bağlanır.
 
-> **Durum:** Geliştiriliyor. Pencere, simge, otomatik yeniden bağlanma ve açılışta başlatma hazır.
-> Portala giriş ve kota okuma, yurtta gerçek portal sayfaları incelendikten sonra eklenecek.
+> **Durum:** Çalışıyor; yurtta gerçek portalla denendi (portal sürümü 4.0.5).
+> "Başka cihaz bağlı" durumu henüz gerçek portalda denenmedi.
 
 ## Özellikler
 
 - **Tek tıkla bağlan:** Tarayıcı açmadan doğrudan giriş.
 - **Otomatik yeniden bağlanma:** Program 30 saniyede bir internete bakar. Bağlantı koparsa sakin
   aralıklarla yeniden dener (15 → 30 → 60 → 120 sn).
-- **Kota kartı:** Kalan genel kota, sosyal medya kotası ve kalan gün.
+- **Kota kartı:** Kalan genel kota, sosyal medya kotası ve kalan gün; bağlıyken 5 dakikada bir yenilenir.
+- **DNS programlarıyla da çalışır:** SplitWire, DNSCrypt, "güvenli DNS" gibi araçlar açıkken
+  bilgisayarda giriş sayfası genellikle "Sunucu bulunamadı" der. KYK Bağlan bu durumda yalnızca
+  `wifi.gsb.gov.tr` adresini yurdun kendi DNS'ine sorar. Diğer sitelere ve DNS ayarlarınıza dokunmaz.
 - **Başka cihaz bağlıysa sorar:** Onayınız olmadan diğer cihazın bağlantısını kesmez.
 - **Saatin yanında simge:** Pencere kapatılınca arka planda çalışmaya devam eder. Simge yeşilse
   bağlı, sarıysa bağlanıyor, kırmızıysa bir sorun var demektir.
@@ -23,12 +26,15 @@ kendiliğinden yeniden bağlanır.
 
 ## Kurulum ve kullanım
 
-### Hazır .exe ile
-1. `KYKBaglan.exe` dosyasını çalıştırın.
-2. İlk açılışta **Hesap** penceresine TC kimlik numaranızı ve GSB Wi-Fi şifrenizi girin.
-3. GSBWIFI ağına bağlanıp **Bağlan**'a basın.
+### Hazır .exe ile (Python gerekmez)
+1. Bu sayfanın sağındaki **Releases** bölümünden en son sürümün `KYKBaglan.exe` dosyasını indirin.
+2. Çalıştırın. Windows SmartScreen "Windows bilgisayarınızı korudu" uyarısı verebilir. Bu,
+   imzasız programlarda normaldir: **Ek bilgi → Yine de çalıştır**'a basın.
+3. İlk açılışta **Hesap** penceresine TC kimlik numaranızı ve GSB Wi-Fi şifrenizi girip **Kaydet**'e basın.
+4. GSBWIFI'ye bağlanın. Program kendiliğinden giriş yapar; yapmazsa **Bağlan**'a basın.
 
-Windows SmartScreen "tanınmayan uygulama" uyarısı verebilir; bu, imzasız programlarda normaldir.
+Pencereyi kapatınca program saatin yanında çalışmaya devam eder. Tamamen kapatmak için simgeye
+sağ tıklayıp **Çıkış** deyin.
 
 ### Kaynak koddan
 Python 3.11 veya üstü gerekir.
@@ -52,6 +58,7 @@ Ya da klasördeki `.bat` dosyalarına çift tıklayın:
 - Şifre yalnızca **Windows Kimlik Bilgisi Yöneticisi**'nde saklanır. Hiçbir dosyaya, log'a ya da
   ekrana yazılmaz.
 - Kullanıcı adı ve ayarlar `%APPDATA%\KYKBaglan\ayarlar.json` dosyasındadır.
+- Pencerede kullanıcı adı (TC) maskelenmiş görünür (`123******01`).
 - Kimlik bilgileri yalnızca `https://wifi.gsb.gov.tr` adresine gönderilir. Bağlantının güvenlik
   sertifikası doğrulanamazsa program şifre göndermez.
 - Program hiçbir sunucuya kullanım verisi göndermez.
@@ -75,7 +82,7 @@ py -m pytest -q          # testler
 .\build.ps1              # .exe üretir (önce testleri çalıştırır)
 ```
 
-- `kyk_baglan/`: Programın kendisi (ayarlar, internet kontrolü, portal, yeniden bağlanma, arayüz).
+- `kyk_baglan/`: Programın kendisi (ayarlar, internet kontrolü, portal, DNS yedeği, yeniden bağlanma, arayüz).
 - `kesif/`: Portal sayfalarını incelemek için tek seferlik araçlar. Kaydedilen sayfalardan kişisel
   bilgileri siler.
 - `docs/`: Tasarım, uygulama planı ve portal notları.

@@ -18,6 +18,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from kesif.temizle import Gizliler, kalan_sorunlar, sayfa_ozeti, temizle
+from kyk_baglan import dns_yedek
 from kyk_baglan.internet import internet_kontrol
 from kyk_baglan.portal import PORTAL_ADRESI
 
@@ -128,6 +129,7 @@ def istek_notu_ekle(baslik: str, satirlar: list[str]) -> Path:
 
 
 def main() -> int:
+    dns_yedek.kur()
     oturum = yeni_oturum()
     durum, yonlendirme = internet_kontrol(oturum)
     print(f"Ağ durumu: {durum.name}" + (f" (yönlendirme: {yonlendirme})" if yonlendirme else ""))
