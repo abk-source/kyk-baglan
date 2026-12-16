@@ -19,6 +19,9 @@ kendiliğinden yeniden bağlanır.
 - **DNS programlarıyla da çalışır:** SplitWire, DNSCrypt, "güvenli DNS" gibi araçlar açıkken
   bilgisayarda giriş sayfası genellikle "Sunucu bulunamadı" der. KYK Bağlan bu durumda yalnızca
   `wifi.gsb.gov.tr` adresini yurdun kendi DNS'ine sorar. Diğer sitelere ve DNS ayarlarınıza dokunmaz.
+- **Radar:** Çevredeki GSBWIFI yayıncılarını sinyal gücü ve bandıyla (2,4 / 5 GHz) listeler.
+  Daha iyi bir yayıncı varsa söyler. İnterneti hızlandırmaz ve bağlantınızı kendisi değiştirmez;
+  yalnızca daha iyi bir yayıncıya geçmeniz gerekip gerekmediğini gösterir.
 - **Başka cihaz bağlıysa sorar:** Onayınız olmadan diğer cihazın bağlantısını kesmez.
 - **Saatin yanında simge:** Pencere kapatılınca arka planda çalışmaya devam eder. Simge yeşilse
   bağlı, sarıysa bağlanıyor, kırmızıysa bir sorun var demektir.

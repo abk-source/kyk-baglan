@@ -19,7 +19,7 @@ import customtkinter as ctk
 import pystray
 
 from . import ayarlar as ay
-from . import dns_yedek
+from . import dns_yedek, radar
 from .acilis import acilista_baslat, calisan_program_yolu
 from .baglayici import Baglayici
 from .gorunum import SARI, durum_rengi, hesap_maskesi, kota_satirlari, simge_resmi
@@ -101,7 +101,8 @@ class Uygulama(ctk.CTk):
         alt.grid_columnconfigure(0, weight=1)
         self._hesap_yazisi = ctk.CTkLabel(alt, text=self._hesap_metni(), anchor="w")
         self._hesap_yazisi.grid(row=0, column=0, sticky="w")
-        ctk.CTkButton(alt, text="Hesap", width=80, command=self.hesap_penceresi).grid(row=0, column=1)
+        ctk.CTkButton(alt, text="Radar", width=72, command=self.radar_penceresi).grid(row=0, column=1, padx=(0, 8))
+        ctk.CTkButton(alt, text="Hesap", width=72, command=self.hesap_penceresi).grid(row=0, column=2)
 
         self._acilis = ctk.CTkSwitch(self, text="Windows açılışında başlat", command=self._acilis_degisti)
         self._acilis.grid(row=5, column=0, padx=24, pady=14, sticky="w")
@@ -160,6 +161,8 @@ class Uygulama(ctk.CTk):
                     parent=self,
                 )
                 cevaplandi.set()
+            elif tur == "radar":
+                self._radar_goster(istek[1], istek[2])
             elif tur == "goster":
                 self.goster()
             elif tur == "cikis":
@@ -215,6 +218,56 @@ class Uygulama(ctk.CTk):
         ctk.CTkButton(pencere, text="Kaydet", command=kaydet).pack(pady=12)
         sifre.bind("<Return>", lambda _: kaydet())
         (sifre if self.ayarlar.kullanici_adi else kullanici).focus_set()
+
+    def radar_penceresi(self) -> None:
+        pencere = ctk.CTkToplevel(self)
+        pencere.title("Radar")
+        pencere.geometry("360x440")
+        pencere.resizable(False, False)
+        pencere.transient(self)
+
+        ctk.CTkLabel(pencere, text="Çevredeki GSBWIFI yayıncıları",
+                     font=ctk.CTkFont(size=16, weight="bold")).pack(pady=(16, 4))
+        pencere.oneri = ctk.CTkLabel(pencere, text="", wraplength=320, justify="left")
+        pencere.oneri.pack(padx=20, pady=(0, 8), fill="x")
+        pencere.liste = ctk.CTkScrollableFrame(pencere, height=250)
+        pencere.liste.pack(padx=16, fill="both", expand=True)
+        pencere.liste.grid_columnconfigure(1, weight=1)
+        pencere.dugme = ctk.CTkButton(pencere, text="Yeniden tara", command=lambda: self._radar_tara(pencere))
+        pencere.dugme.pack(pady=12)
+        self._radar_tara(pencere)
+
+    def _radar_tara(self, pencere) -> None:
+        """Tarama ~4 saniye sürer; pencere donmasın diye ayrı iş parçacığında yapılır."""
+        pencere.dugme.configure(state="disabled")
+        pencere.oneri.configure(text="Taranıyor… (birkaç saniye)")
+
+        def calis() -> None:
+            sonuc = radar.tara()
+            self._kuyruk.put(("radar", pencere, sonuc))
+
+        threading.Thread(target=calis, daemon=True, name="radar").start()
+
+    def _radar_goster(self, pencere, sonuc) -> None:
+        if not pencere.winfo_exists():  # tarama bitmeden kapatıldıysa
+            return
+        pencere.dugme.configure(state="normal")
+        for cocuk in pencere.liste.winfo_children():
+            cocuk.destroy()
+        if sonuc.hata:
+            pencere.oneri.configure(text=sonuc.hata)
+            return
+        pencere.oneri.configure(text=radar.oneri(sonuc.yayincilar))
+        for satir, y in enumerate(sonuc.yayincilar):
+            kalin = ctk.CTkFont(weight="bold") if y.bagli else None
+            ctk.CTkLabel(pencere.liste, text=y.bant, width=56, anchor="w", font=kalin).grid(
+                row=satir, column=0, sticky="w", padx=(4, 8), pady=3)
+            cubuk = ctk.CTkProgressBar(pencere.liste, height=10)
+            cubuk.set(y.sinyal / 100)
+            cubuk.grid(row=satir, column=1, sticky="ew", pady=3)
+            yazi = f"%{y.sinyal}" + ("  ← bağlı" if y.bagli else "")
+            ctk.CTkLabel(pencere.liste, text=yazi, width=86, anchor="w", font=kalin).grid(
+                row=satir, column=2, sticky="w", padx=(8, 4), pady=3)
 
     def _acilis_degisti(self) -> None:
         etkin = bool(self._acilis.get())
