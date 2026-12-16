@@ -3,7 +3,7 @@
 Silinenler (yerine "XXXX" yazılır):
 - şifre ve kullanıcı adı (birebir ve URL/HTML kodlanmış hâlleri)
 - ad-soyad (büyük/küçük harf ve Türkçe i/ı/İ/I farkı gözetmeden, tam kelime olarak;
-  ayrıca portalın isim kutusu <span class="myinfo"> her durumda)
+  ayrıca portalın isim/yurt kutuları <span|label class="myinfo"> her durumda)
 - 11 haneli numaralar (TC kimlik no, 05xx telefon), e-posta, cep telefonu
 - oturum çerezleri (jsessionid vb.) ve uzun gizli değerler (ViewState, token)
 
@@ -27,9 +27,10 @@ _OTURUM = re.compile(
     r"((?:jsessionid|phpsessid|asp\.net_sessionid|sessionid)=)[^\"'&?#;\s<>]+", re.I
 )
 _UZUN_DEGER = re.compile(r"""(value\s*=\s*["'])([A-Za-z0-9+/=_:.\-]{40,})(["'])""", re.I)
-# GSB ana sayfası ad-soyadı <span class="myinfo"> içinde gösterir ("myinfosmall" sürüm yazısıdır, dokunulmaz)
+# GSB ana sayfası ad-soyadı <span class="myinfo">, yurt adını ve son girişi <label class="myinfo">
+# içinde gösterir. "myinfosmall" sürüm/uyarı yazısıdır, dokunulmaz.
 _ISIM_KUTUSU = re.compile(
-    r"""(<span\b[^>]*class\s*=\s*["'][^"']*\bmyinfo(?![\w-])[^"']*["'][^>]*>)(.*?)(</span>)""",
+    r"""(<(span|label)\b[^>]*class\s*=\s*["'][^"']*\bmyinfo(?![\w-])[^"']*["'][^>]*>)(.*?)(</\2>)""",
     re.I | re.S,
 )
 _ANAHTAR_KELIME =re.compile(r"kota|GB|MB|gün|cihaz|oturum|çıkış|hata|şifre|parola", re.I)
@@ -80,7 +81,7 @@ def temizle(metin: str, gizliler: Gizliler) -> str:
             metin = metin.replace(hali, GIZLI)
     for parca in gizliler.ad_parcalari():
         metin = _isim_deseni(parca).sub(GIZLI, metin)
-    metin = _ISIM_KUTUSU.sub(lambda m: m.group(1) + GIZLI + m.group(3), metin)
+    metin = _ISIM_KUTUSU.sub(lambda m: m.group(1) + GIZLI + m.group(4), metin)
     metin = _OTURUM.sub(lambda m: m.group(1) + GIZLI, metin)
     metin = _UZUN_DEGER.sub(lambda m: m.group(1) + GIZLI + m.group(3), metin)
     metin = _EPOSTA.sub(GIZLI, metin)

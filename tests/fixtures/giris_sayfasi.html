@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><link type="text/css" rel="stylesheet" href="/javax.faces.resource/theme.css.html?ln=primefaces-bootstrap" /><link type="text/css" rel="stylesheet" href="/javax.faces.resource/primefaces.css.html?ln=primefaces&amp;v=5.3" /><script type="text/javascript" src="/javax.faces.resource/jquery/jquery.js.html?ln=primefaces&amp;v=5.3"></script><script type="text/javascript" src="/javax.faces.resource/jquery/jquery-plugins.js.html?ln=primefaces&amp;v=5.3"></script><script type="text/javascript" src="/javax.faces.resource/primefaces.js.html?ln=primefaces&amp;v=5.3"></script><script type="text/javascript" src="/javax.faces.resource/captcha/captcha.js.html?ln=primefaces&amp;v=5.3"></script><script type="text/javascript">if(window.PrimeFaces){}</script>
+            <meta http-equiv="refresh" content="1000" />
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+            <meta http-equiv="Pragma" content="no-cache" />
+            <meta http-equiv="Expires" content="0" />
+        <title>
+            Giriş
+        </title><script type="text/javascript" src="/javax.faces.resource/primefaces-extensions.js.html?ln=primefaces-extensions&amp;v=3.1.0"></script><script type="text/javascript" src="/javax.faces.resource/locale.js.html?ln=js"></script>
+        <script type="text/javascript">
+            function validateForm() {
+                return true;
+            }
+
+            function handleAfetLogin() {
+                document.getElementById('password_row').style.display = 'none';
+                let kayit_ol_btn = document.querySelector('.tdkayitButton input[value=\'New User\']');
+                if (kayit_ol_btn) kayit_ol_btn.style.display = 'none';
+                document.querySelector('.tdkayitButton input[value=\'Natural Disaster/Organisation User Login\']').style.display = 'none';
+                document.querySelector('.tdkayitButton input[value=\'Forgot Password\']').style.display = 'none';
+                document.querySelector('.tdkayitButton input[value=\'Cancel\']').style.display = 'block';
+            }
+        </script>
+            <link type="text/css" rel="stylesheet" href="/sablon/css/stil.css" />
+            <style type="text/css"></style></head><body onclick="{PF('advDialog').hide();}" onload="{PF('advDialog').show();}">
+
+        <div id="localeChange" class="localeChange">
+<form id="localeChangeForm" name="localeChangeForm" method="post" action="/login.html" enctype="application/x-www-form-urlencoded">
+<input type="hidden" name="localeChangeForm" value="localeChangeForm" />
+<a id="localeChangeForm:j_idt13" href="#" class="ui-commandlink ui-widget" aria-label="TR" onclick="PrimeFaces.addSubmitParam('localeChangeForm',{'localeChangeForm:j_idt13':'localeChangeForm:j_idt13'}).submit('localeChangeForm');return false;" title="TR"><img id="localeChangeForm:j_idt14" src="/images/tr.png?pfdrid_c=true" alt="" /></a><a id="localeChangeForm:j_idt15" href="#" class="ui-commandlink ui-widget" aria-label="EN" onclick="PrimeFaces.addSubmitParam('localeChangeForm',{'localeChangeForm:j_idt15':'localeChangeForm:j_idt15'}).submit('localeChangeForm');return false;" title="EN"><img id="localeChangeForm:j_idt16" src="/images/en.png?pfdrid_c=true" alt="" /></a><input type="hidden" name="javax.faces.ViewState" id="j_id1:javax.faces.ViewState:0" value="755783272739145194:-7799536456744210894" autocomplete="off" />
+</form>
+        </div>
+
+        <div id="containerall" class="container-all"><img id="j_idt18" src="resources/images/_banner2.jpg?pfdrid_c=false&amp;uid=883e742e-21da-444c-89c8-9253f26be710" alt="" /><hr id="j_idt19" class="ui-separator ui-state-default ui-corner-all firstSeperator" /><span class="myinfo">XXXX</span><span class="myinfoDuyuru">Değerli öğrencilerimiz; 'Kotanızdan Düşmeden' üniversite internet sitelerinize ve Ulakbim’e kullanıcı adı ve şifrenizi girmeden internet adreslerini tarayıcınızdan yazarak erişebilirsiniz.</span><span class="myinfoDuyuru">Diğer internet erişimleriniz için Kullanıcı adı ve şifre ile giriş yaptıysanız, Kotanızdan düşmeden üniversite sitelerine ve Ulakbim’ e, erişim için çıkış yapmanız gerekmektedir.</span><img id="j_idt26" height="10px" alt="" src="/javax.faces.resource/spacer/dot_clear.gif.html?ln=primefaces&amp;v=5.3" /><br /><span class="myinfo" style="">XXXX</span>
+
+            <form name="f" action="/j_spring_security_check" method="POST" class="form-container" onsubmit="return validateForm();">
+                <table class="form-table">
+                    <tr>
+                        <td>
+                            <div class="form-title">User Name:
+                            </div>
+                        </td>
+                        <td>
+                            <input class="form-field" autocomplete="off" type="text" name="j_username" value="" />
+                        </td>
+                    </tr>
+                    <tr id="password_row">
+                        <td>
+                            <div class="form-title">Password:
+                            </div>
+                        </td>
+                        <td>
+                            <input class="form-field" autocomplete="off" type="password" name="j_password" />
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="2">
+                            <!--&lt;input class="btn" name="reset" type="reset" value="Reset"/&gt;-->
+                            <input class="btn" name="submit" type="submit" value="Login" style="cursor:pointer" />
+                        </td>
+                    </tr>
+                        <tr>
+                            <td colspan="2" class="tdkayitButton">
+                                <input class="btn" type="button" value="New User" onclick="window.location.href = '/kayit.html';" style="cursor:pointer" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="tdkayitButton">
+                                <input class="btn" type="button" value="Forgot Password" onclick="window.location.href = '/forgetPasswordEdevlet.html';" style="cursor:pointer" />
+                            </td>
+                        </tr>
+                </table>
+            </form>
+            <br /><span class="myinfosmallBigger">*For effective use of system you should disable popup blocker</span><span class="myinfosmall">* If you are using mobile device for connection, be sure that you are connected to GSB WiFi network and 2G/3G connection is closed.</span>
+        </div>
+        <div class="versionDiv"><span class="myinfosmall">4.0.5 - 2026-12-11T17:37:10Z</span>
+            <img src="/resources/images/logos_yeni.png" class="logoImg" />
+        </div>
+
+        <div class="footer"><button id="j_idt44" name="j_idt44" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only sssbtn" onclick="window.location.href = '/sss.html';;PrimeFaces.ab({s:&quot;j_idt44&quot;});return false;" type="submit"><span class="ui-button-text ui-c">Frequently Asked Questions</span></button><script id="j_idt44_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_j_idt44",{id:"j_idt44"});</script>
+        </div></body>
+</html>

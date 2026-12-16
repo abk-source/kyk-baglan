@@ -53,6 +53,12 @@ def test_myinfo_kutusundaki_isim_her_zaman_silinir():
     assert temiz == f'<span class="myinfo">{GIZLI}</span><span class="myinfosmall">4.0.5</span>'
 
 
+def test_myinfo_label_yurt_adi_silinir():
+    # Gerçek sayfada yurt adı <label class="myinfo"> içinde ("Location : ... ÖĞRENCİ YURDU")
+    metin = '<label class="myinfo">Location : ÖRNEK ÖĞRENCİ YURDU</label>'
+    assert temizle(metin, Gizliler()) == f'<label class="myinfo">{GIZLI}</label>'
+
+
 def test_kalan_sorunlar_html_kodlu_ismi_yakalar():
     # temizle() '&#304;' ile yazılmış ismi göremez; son kontrol görmeli ve kaydı durdurmalı
     temiz = temizle("YILMAZ &#304;&#350;IL", G)
