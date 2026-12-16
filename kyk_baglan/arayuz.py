@@ -10,7 +10,9 @@ pencere de 200 ms'de bir kuyruğu boşaltır.
 from __future__ import annotations
 
 import queue
+import sys
 import threading
+from pathlib import Path
 from tkinter import messagebox
 
 import customtkinter as ctk
@@ -24,6 +26,12 @@ from .gorunum import SARI, durum_rengi, kota_satirlari, simge_resmi
 BASLIK = "KYK Bağlan"
 
 
+def simge_dosyasi() -> Path:
+    """.exe içinde PyInstaller dosyaları geçici bir klasöre (_MEIPASS) açar; yoksa proje klasörü."""
+    kok = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+    return kok / "assets" / "simge.ico"
+
+
 class Uygulama(ctk.CTk):
     def __init__(self, klasor=None):
         super().__init__()
@@ -34,6 +42,9 @@ class Uygulama(ctk.CTk):
         self.title(BASLIK)
         self.geometry("360x460")
         self.resizable(False, False)
+        if simge_dosyasi().exists():
+            # CustomTkinter ~200 ms sonra kendi simgesini koyar; bizimki ondan sonra gelsin
+            self.after(300, lambda: self.iconbitmap(str(simge_dosyasi())))
         self._arayuzu_kur()
 
         self.baglayici = Baglayici(
