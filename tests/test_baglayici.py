@@ -21,6 +21,8 @@ class Sahne:
         self.cihaz_cevabi = False
         self.bildirimler = []
         self.kota = Kota(20.95, 4.2, 15)
+        self.kota_cagrilari = 0
+        self.zaman = 1000.0  # sahte saat (saniye)
 
     def baglayici(self, sifre="s"):
         return Baglayici(
@@ -30,10 +32,15 @@ class Sahne:
             baska_cihaz_sor=lambda: self.cihaz_cevabi,
             internet_kontrol=lambda o: self.ag,
             giris_yap=self._giris,
-            kota_oku=lambda o: self.kota,
+            kota_oku=self._kota,
             diger_oturumu_kapat=self._kapat,
             oturum=object(),
+            saat=lambda: self.zaman,
         )
+
+    def _kota(self, oturum):
+        self.kota_cagrilari += 1
+        return self.kota
 
     def _giris(self, oturum, kullanici, sifre):
         self.giris_cagrilari += 1
@@ -157,6 +164,56 @@ def test_beklenmedik_hata_donguyu_oldurmez(s):
     b._giris_yap = patla
     assert b.tur() == 15
     assert s.son_mesaj == "Portal cevap vermiyor"
+
+
+def test_bagliyken_kota_okunur_ve_5_dakikada_bir_yenilenir(s):
+    s.ag = (AgDurumu.ONLINE, None)
+    b = s.baglayici()
+    b.tur()
+    assert s.kota_cagrilari == 1
+    assert s.bildirimler[-1] == ("Bağlı", s.kota)
+
+    s.zaman += 299
+    b.tur()
+    assert s.kota_cagrilari == 1  # 5 dakika dolmadı, portala gidilmez
+    assert s.bildirimler[-1] == ("Bağlı", s.kota)
+
+    s.zaman += 1
+    b.tur()
+    assert s.kota_cagrilari == 2
+
+
+def test_kota_okunamazsa_eskisi_gosterilir(s):
+    # Ör. portal o an cevap vermedi ya da ev ağındayız: elde ne varsa o kalır
+    s.ag = (AgDurumu.ONLINE, None)
+    b = s.baglayici()
+    b.tur()
+    eski = s.kota
+    s.kota = None
+    s.zaman += 300
+    b.tur()
+    assert s.bildirimler[-1] == ("Bağlı", eski)
+
+
+def test_girisin_hemen_ardindan_kota_tekrar_okunmaz(s):
+    s.giris_sonuclari = [GirisSonucu.BASARILI]
+    b = s.baglayici()
+    b.tur()
+    assert s.kota_cagrilari == 1
+    s.ag = (AgDurumu.ONLINE, None)
+    s.zaman += 30
+    b.tur()
+    assert s.kota_cagrilari == 1
+
+
+def test_bagliyken_kota_hatasi_donguyu_oldurmez(s):
+    s.ag = (AgDurumu.ONLINE, None)
+    b = s.baglayici()
+    def patla(o):
+        raise RuntimeError("kota yok")
+    b._kota_oku = patla
+    assert b.tur() == 30
+    assert s.bildirimler[-1] == ("Bağlı", None)
 
 
 def test_kota_okunamazsa_yine_bagli(s):

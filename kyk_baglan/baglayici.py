@@ -3,11 +3,12 @@
 Her `tur()` bir kez internete bakar, gerekiyorsa portala giriş yapar ve
 bir sonraki kontrole kadar kaç saniye beklenmesi gerektiğini döner.
 Portala asla art arda/paralel istek atılmaz: başarısız denemelerde bekleme
-15 → 30 → 60 → 120 sn diye artar.
+15 → 30 → 60 → 120 sn diye artar. Bağlıyken kota 5 dakikada bir okunur.
 """
 from __future__ import annotations
 
 import threading
+import time
 from typing import Callable
 from urllib.parse import urlparse
 
@@ -16,6 +17,7 @@ from .portal import GirisSonucu, Kota
 
 KONTROL_ARALIGI = 30
 BEKLEMELER = (15, 30, 60, 120)
+KOTA_ARALIGI = 300  # portal kotayı 5 dakikada bir günceller; daha sık okumak boşuna
 
 # Kullanıcıya gösterilen durum metinleri
 BAGLI = "Bağlı"
@@ -50,6 +52,7 @@ class Baglayici:
         kota_oku=None,
         diger_oturumu_kapat=None,
         oturum=None,
+        saat: Callable[[], float] = time.monotonic,
     ):
         self.kullanici = kullanici
         self._sifre_getir = sifre_getir
@@ -73,6 +76,8 @@ class Baglayici:
         self._kota_oku = kota_oku
         self._diger_oturumu_kapat = diger_oturumu_kapat
         self._oturum = oturum
+        self._saat = saat
+        self._kota_zamani: float | None = None  # kota en son ne zaman okundu
 
         self._kilit = threading.Lock()
         self._deneme = 0          # art arda başarısız deneme sayısı
@@ -113,6 +118,9 @@ class Baglayici:
 
         if durum is AgDurumu.ONLINE:
             self._deneme = 0
+            simdi = self._saat()
+            if self._kota_zamani is None or simdi - self._kota_zamani >= KOTA_ARALIGI:
+                self._kotayi_yenile()
             self._bildir(BAGLI, self._son_kota)
             return KONTROL_ARALIGI
         if durum is AgDurumu.YOK:
@@ -148,10 +156,7 @@ class Baglayici:
 
         if sonuc is GirisSonucu.BASARILI:
             self._deneme = 0
-            try:
-                self._son_kota = self._kota_oku(self._oturum)
-            except Exception:  # kota okunamasa da bağlıyız
-                self._son_kota = None
+            self._kotayi_yenile()
             self._bildir(BAGLI, self._son_kota)
             return KONTROL_ARALIGI
         if sonuc is GirisSonucu.HATALI_SIFRE:
@@ -167,3 +172,13 @@ class Baglayici:
         bekle = BEKLEMELER[min(self._deneme, len(BEKLEMELER) - 1)]
         self._deneme += 1
         return bekle
+
+    def _kotayi_yenile(self) -> None:
+        """Kotayı portaldan okur. Okunamazsa (portal meşgul, GSB dışı ağ) eldeki değer kalır."""
+        self._kota_zamani = self._saat()
+        try:
+            yeni = self._kota_oku(self._oturum)
+        except Exception:  # kota okunamasa da bağlıyız
+            yeni = None
+        if yeni is not None:
+            self._son_kota = yeni
