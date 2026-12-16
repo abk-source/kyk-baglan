@@ -26,3 +26,22 @@ class Kota:
     genel_kalan_gb: float | None = None
     sosyal_kalan_gb: float | None = None
     kalan_gun: int | None = None
+
+
+# --- YER TUTUCULAR: Task 3-4'te gerçekleri yazılacak --------------------------
+# Portala hiçbir istek atmazlar. Baglayici hatayı yakalar ve "Portal cevap vermiyor"
+# gösterir; okulda/evde internet olduğu için bunlar hiç çağrılmaz.
+class HenuzYazilmadi(NotImplementedError):
+    pass
+
+
+def giris_yap(oturum, kullanici: str, sifre: str) -> GirisSonucu:
+    raise HenuzYazilmadi("Portal girişi keşiften (Task 0) sonra yazılacak.")
+
+
+def kota_oku(oturum) -> Kota | None:
+    raise HenuzYazilmadi("Kota okuma keşiften (Task 0) sonra yazılacak.")
+
+
+def diger_oturumu_kapat(oturum) -> GirisSonucu:
+    raise HenuzYazilmadi("Başka cihazı kapatma keşiften (Task 0) sonra yazılacak.")

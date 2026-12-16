@@ -1,0 +1,239 @@
+"""Pencere (CustomTkinter) ve saat yanındaki simge (pystray).
+
+İş parçacıkları (thread):
+- Ana iş parçacığı: pencere. Tkinter'a YALNIZ buradan dokunulur.
+- "baglayici": Baglayici.calistir() — interneti kontrol eder, gerekince giriş yapar.
+- pystray'in kendi iş parçacığı: simge ve menüsü.
+Diğer iş parçacıkları pencereye doğrudan dokunmaz; isteklerini `_kuyruk`a koyar,
+pencere de 200 ms'de bir kuyruğu boşaltır.
+"""
+from __future__ import annotations
+
+import queue
+import threading
+from tkinter import messagebox
+
+import customtkinter as ctk
+import pystray
+
+from . import ayarlar as ay
+from .acilis import acilista_baslat, calisan_program_yolu
+from .baglayici import Baglayici
+from .gorunum import SARI, durum_rengi, kota_satirlari, simge_resmi
+
+BASLIK = "KYK Bağlan"
+
+
+class Uygulama(ctk.CTk):
+    def __init__(self, klasor=None):
+        super().__init__()
+        self.klasor = klasor or ay.varsayilan_klasor()
+        self.ayarlar = ay.ayarlari_yukle(self.klasor)
+        self._kuyruk: queue.Queue = queue.Queue()
+
+        self.title(BASLIK)
+        self.geometry("360x460")
+        self.resizable(False, False)
+        self._arayuzu_kur()
+
+        self.baglayici = Baglayici(
+            self.ayarlar.kullanici_adi,
+            sifre_getir=self._sifre_getir,
+            bildir=lambda durum, kota: self._kuyruk.put(("durum", durum, kota)),
+            baska_cihaz_sor=self._baska_cihaz_sor,
+        )
+        self._simge = self._simge_kur()
+        self.protocol("WM_DELETE_WINDOW", self.gizle)  # X: kapatma değil, gizleme
+
+        threading.Thread(target=self.baglayici.calistir, daemon=True, name="baglayici").start()
+        self.after(200, self._kuyrugu_isle)
+        if not self.ayarlar.kullanici_adi:
+            self.after(400, self.hesap_penceresi)
+
+    # --- pencere düzeni --------------------------------------------------------
+    def _arayuzu_kur(self) -> None:
+        self.grid_columnconfigure(0, weight=1)
+
+        ctk.CTkLabel(self, text=BASLIK, font=ctk.CTkFont(size=24, weight="bold")).grid(
+            row=0, column=0, pady=(20, 6)
+        )
+
+        durum_satiri = ctk.CTkFrame(self, fg_color="transparent")
+        durum_satiri.grid(row=1, column=0, pady=(0, 14))
+        self._nokta = ctk.CTkLabel(durum_satiri, text="●", text_color=SARI, font=ctk.CTkFont(size=20))
+        self._nokta.pack(side="left", padx=(0, 6))
+        self._durum = ctk.CTkLabel(durum_satiri, text="Kontrol ediliyor…", font=ctk.CTkFont(size=16))
+        self._durum.pack(side="left")
+
+        ctk.CTkButton(
+            self, text="Bağlan", height=56, font=ctk.CTkFont(size=20, weight="bold"),
+            command=lambda: self.baglayici.simdi_baglan(),
+        ).grid(row=2, column=0, padx=24, sticky="ew")
+
+        kart = ctk.CTkFrame(self, corner_radius=12)
+        kart.grid(row=3, column=0, padx=24, pady=18, sticky="ew")
+        kart.grid_columnconfigure(1, weight=1)
+        ctk.CTkLabel(kart, text="Kota", font=ctk.CTkFont(size=15, weight="bold")).grid(
+            row=0, column=0, columnspan=2, sticky="w", padx=14, pady=(10, 4)
+        )
+        self._kota_degerleri = []
+        for satir, (baslik, deger) in enumerate(kota_satirlari(None), start=1):
+            ctk.CTkLabel(kart, text=baslik).grid(row=satir, column=0, sticky="w", padx=14, pady=2)
+            etiket = ctk.CTkLabel(kart, text=deger, font=ctk.CTkFont(weight="bold"))
+            etiket.grid(row=satir, column=1, sticky="e", padx=14, pady=2)
+            self._kota_degerleri.append(etiket)
+        ctk.CTkLabel(kart, text="").grid(row=4, column=0, pady=2)
+
+        alt = ctk.CTkFrame(self, fg_color="transparent")
+        alt.grid(row=4, column=0, padx=24, sticky="ew")
+        alt.grid_columnconfigure(0, weight=1)
+        self._hesap_yazisi = ctk.CTkLabel(alt, text=self._hesap_metni(), anchor="w")
+        self._hesap_yazisi.grid(row=0, column=0, sticky="w")
+        ctk.CTkButton(alt, text="Hesap", width=80, command=self.hesap_penceresi).grid(row=0, column=1)
+
+        self._acilis = ctk.CTkSwitch(self, text="Windows açılışında başlat", command=self._acilis_degisti)
+        self._acilis.grid(row=5, column=0, padx=24, pady=14, sticky="w")
+        if self.ayarlar.acilista_baslat:
+            self._acilis.select()
+
+    def _hesap_metni(self) -> str:
+        return f"Hesap: {self.ayarlar.kullanici_adi}" if self.ayarlar.kullanici_adi else "Hesap girilmedi"
+
+    # --- saat yanındaki simge --------------------------------------------------
+    def _simge_kur(self) -> pystray.Icon:
+        menu = pystray.Menu(
+            pystray.MenuItem("Göster", lambda: self._kuyruk.put(("goster",)), default=True),
+            pystray.MenuItem("Şimdi bağlan", lambda: self.baglayici.simdi_baglan()),
+            pystray.MenuItem("Çıkış", lambda: self._kuyruk.put(("cikis",))),
+        )
+        simge = pystray.Icon("KYKBaglan", simge_resmi(SARI), BASLIK, menu)
+        simge.run_detached()
+        return simge
+
+    # --- diğer iş parçacıklarından gelenler ------------------------------------
+    def _sifre_getir(self) -> str | None:
+        """Baglayici iş parçacığında çalışır. Şifre yalnız keyring'den okunur."""
+        if not self.baglayici.kullanici:
+            return None
+        try:
+            return ay.sifre_oku(self.baglayici.kullanici)
+        except Exception:
+            return None
+
+    def _baska_cihaz_sor(self) -> bool:
+        """Baglayici iş parçacığında çalışır: soruyu pencereye iletir, cevabı bekler."""
+        cevaplandi = threading.Event()
+        kutu: dict[str, bool] = {}
+        self._kuyruk.put(("sor", cevaplandi, kutu))
+        cevaplandi.wait()
+        return kutu.get("cevap", False)
+
+    def _kuyrugu_isle(self) -> None:
+        while True:
+            try:
+                istek = self._kuyruk.get_nowait()
+            except queue.Empty:
+                break
+            tur = istek[0]
+            if tur == "durum":
+                self._durumu_goster(istek[1], istek[2])
+            elif tur == "sor":
+                _, cevaplandi, kutu = istek
+                self.goster()
+                kutu["cevap"] = messagebox.askyesno(
+                    "Başka cihaz bağlı",
+                    "Hesabınızla başka bir cihaz bağlı.\n"
+                    "O cihazın bağlantısını kesip bu bilgisayarı bağlayayım mı?",
+                    parent=self,
+                )
+                cevaplandi.set()
+            elif tur == "goster":
+                self.goster()
+            elif tur == "cikis":
+                self.cikis()
+                return
+        self.after(200, self._kuyrugu_isle)
+
+    def _durumu_goster(self, durum: str, kota) -> None:
+        renk = durum_rengi(durum)
+        self._durum.configure(text=durum)
+        self._nokta.configure(text_color=renk)
+        for etiket, (_, deger) in zip(self._kota_degerleri, kota_satirlari(kota)):
+            etiket.configure(text=deger)
+        self._simge.icon = simge_resmi(renk)
+        self._simge.title = f"{BASLIK} — {durum}"
+
+    # --- kullanıcı eylemleri ---------------------------------------------------
+    def hesap_penceresi(self) -> None:
+        pencere = ctk.CTkToplevel(self)
+        pencere.title("Hesap")
+        pencere.geometry("320x250")
+        pencere.resizable(False, False)
+        pencere.transient(self)
+        pencere.after(100, pencere.grab_set)  # açıkken ana pencereye tıklanmasın
+
+        ctk.CTkLabel(pencere, text="Kullanıcı adı (TC)").pack(anchor="w", padx=20, pady=(16, 2))
+        kullanici = ctk.CTkEntry(pencere)
+        kullanici.insert(0, self.ayarlar.kullanici_adi)
+        kullanici.pack(fill="x", padx=20)
+        ctk.CTkLabel(pencere, text="Şifre").pack(anchor="w", padx=20, pady=(10, 2))
+        sifre = ctk.CTkEntry(pencere, show="•")
+        sifre.pack(fill="x", padx=20)
+        uyari = ctk.CTkLabel(pencere, text="", text_color="#d0453a")
+        uyari.pack(pady=(6, 0))
+
+        def kaydet() -> None:
+            k, s = kullanici.get().strip(), sifre.get()
+            if not k or not s:
+                uyari.configure(text="İkisini de doldurun.")
+                return
+            try:
+                ay.sifre_kaydet(k, s)  # Windows Kimlik Bilgisi Yöneticisi
+            except Exception:
+                uyari.configure(text="Şifre Windows'a kaydedilemedi.")
+                return
+            self.ayarlar.kullanici_adi = k
+            ay.ayarlari_kaydet(self.ayarlar, self.klasor)
+            self.baglayici.kullanici = k
+            self._hesap_yazisi.configure(text=self._hesap_metni())
+            pencere.destroy()
+            self.baglayici.simdi_baglan()
+
+        ctk.CTkButton(pencere, text="Kaydet", command=kaydet).pack(pady=12)
+        sifre.bind("<Return>", lambda _: kaydet())
+        (sifre if self.ayarlar.kullanici_adi else kullanici).focus_set()
+
+    def _acilis_degisti(self) -> None:
+        etkin = bool(self._acilis.get())
+        yol = calisan_program_yolu()
+        if yol:
+            try:
+                acilista_baslat(etkin, yol)
+            except OSError:
+                messagebox.showerror(BASLIK, "Açılış ayarı değiştirilemedi.", parent=self)
+                self._acilis.toggle()  # anahtarı eski hâline döndür
+                return
+        else:
+            messagebox.showinfo(
+                BASLIK, "Bu ayar .exe sürümünde etkinleşir. Tercihiniz kaydedildi.", parent=self
+            )
+        self.ayarlar.acilista_baslat = etkin
+        ay.ayarlari_kaydet(self.ayarlar, self.klasor)
+
+    def gizle(self) -> None:
+        self.withdraw()
+
+    def goster(self) -> None:
+        self.deiconify()
+        self.lift()
+        self.focus_force()
+
+    def cikis(self) -> None:
+        self.baglayici.durdur()
+        self._simge.stop()
+        self.destroy()
+
+
+def calistir() -> None:
+    ctk.set_appearance_mode("system")
+    Uygulama().mainloop()
